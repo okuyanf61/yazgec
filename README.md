@@ -152,6 +152,10 @@ Sunucu 8080 portunu dinler ve veriyi `./data` klasörüne yazar. `PORT`, `HOST`,
 | `tools/` | Derleme eklentisi (kural sayfası, manifest, service worker), ikon kaynakları, ölçüm sorguları |
 | `test/` | Testler |
 
+## Sürümler
+
+Sürüm numarası commit mesajlarından kendiliğinden çıkar ([semantic-release](https://semantic-release.gitbook.io)): `main`'e gelen `fix:` yama sürümünü, `feat:` küçük sürümü, mesajında `BREAKING CHANGE:` olan commit büyük sürümü artırır; `docs:`, `chore:`, `test:` gibi türler sürüm çıkarmaz. Her sürümde `CHANGELOG.md` güncellenir, `v1.2.3` biçiminde etiket ve GitHub Release oluşturulur. Yayındaki sürüm, uygulamada kurulum ekranının altında yazar.
+
 ## Durum ve yol haritası
 
 Uygulama kullanılır durumda ve yayında. Bundan sonrası için düşünülenler:

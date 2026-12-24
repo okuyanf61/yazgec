@@ -4,6 +4,7 @@ import ThemeToggle from './ThemeToggle'
 import { validateSetup } from '../lib/scoring.js'
 import { NAME_MAX, PAIRINGS, PLAYER_COUNT, loadPrefs } from '../lib/session.js'
 import { RULES_PATH } from '../lib/rules.js'
+import { APP_VERSION, RELEASES_URL } from '../lib/version.js'
 
 const PAIRING_NOTES = ['karşılıklı oturanlar', 'yan yana oturanlar', 'yan yana oturanlar']
 
@@ -273,6 +274,11 @@ function Setup({ onStart, onOpenHistory = null, onOpenRules = null }) {
           Oyunu başlat
         </button>
       </form>
+      <p className="app-version">
+        <a href={RELEASES_URL} target="_blank" rel="noopener">
+          Yazgeç {APP_VERSION}
+        </a>
+      </p>
     </main>
   )
 }
