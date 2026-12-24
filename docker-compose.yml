@@ -1,0 +1,9 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: 101-yazboz
+    ports:
+      - "10101:80"
+    restart: unless-stopped
