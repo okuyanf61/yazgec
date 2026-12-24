@@ -1,0 +1,25 @@
+{
+  "name": "yazgec",
+  "version": "1.0.0",
+  "description": "Yazgeç: 101 okey için yazboz (skor tablosu)",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "homepage": "https://yazgec.mehmetfatih.com",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "start": "node server/index.js",
+    "test": "node --test",
+    "deploy": "npm run build && npx wrangler deploy",
+    "olcum": "npx wrangler d1 execute yazgec --remote --file tools/olcum.sql"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.4.0",
+    "vite": "^8.4.6"
+  }
+}

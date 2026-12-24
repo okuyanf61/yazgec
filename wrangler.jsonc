@@ -1,0 +1,57 @@
+// Cloudflare Workers yapılandırması (v2).
+// Yayın: v2 dalına push'ta Cloudflare Workers Builds `npm run build` ve `npx wrangler deploy` çalıştırır.
+{
+  "name": "yazgec",
+  "compatibility_date": "2026-12-01",
+  // Worker kodu yalnızca statik dosyalarda bulunamayan isteklerde çalışır (bkz. worker/index.js).
+  // Var olan dosyalar doğrudan ve ücretsiz sunulur; "single-page-application" ayarı bilerek yok,
+  // çünkü o ayar eksik /assets dosyalarına da 200 ile index.html döndürüyordu.
+  "main": "worker/index.js",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  // Alan adları. Kalıcı adres yazgec.mehmetfatih.com (src/lib/site.js içindeki SITE_URL ile aynı olmalı).
+  // Worker'ın adı Cloudflare panelindekiyle aynı olmalı ("yazgec"). Veritabanı da "yazgec" adıyla kuruludur;
+  // Worker ona kimliğiyle bağlıdır (D1 yeniden adlandırılamaz).
+  "routes": [{ "pattern": "yazgec.mehmetfatih.com", "custom_domain": true }],
+  // Site yalnızca kendi alan adından açılır: workers.dev adresi ve sürüm önizleme adresleri kapalı.
+  "workers_dev": false,
+  "preview_urls": false,
+
+  // Günlük temizlik (UTC 03:17): 30 gündür güncellenmeyen oyunların verisi silinir (bkz. worker/cleanup.js).
+  // Zamanlanmış çalışma ücretsiz planda vardır (hesap başına 5 zamanlayıcı).
+  "triggers": { "crons": ["17 3 * * *"] },
+
+  // Paylaşım (canlı link) verisi D1'de durur.
+  // Worker kodu veritabanına "DB" adıyla erişir; bu ad değişmemeli.
+  // Veritabanına ulaşılamazsa site çalışır: skor tutma etkilenmez, yalnızca paylaşım kapalı olur.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "yazgec",
+      "database_id": "d36943cd-4da4-4ef5-be01-277f02e46e14",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Yalnızca bilgisayarda deneme için (`npx wrangler dev --env local`): veritabanı yerelde,
+  // .wrangler klasöründe durur; Cloudflare hesabına dokunmaz ve yayınlanmaz.
+  "env": {
+    "local": {
+      // Canlı alan adını ve workers.dev adresini devralmasın: bu ortam yanlışlıkla yayınlansa
+      // bile alan adları üst düzeydeki Worker'da kalır.
+      "routes": [],
+      "workers_dev": false,
+      "triggers": { "crons": [] },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "yazgec-local",
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "migrations"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#F6F5EF" />
+    <meta name="color-scheme" content="light dark" />
+    <title>%TITLE%</title>
+    <meta name="description" content="%DESCRIPTION%" />
+    <link rel="canonical" href="%URL%" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="%SITE_NAME%" />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:title" content="%TITLE%" />
+    <meta property="og:description" content="%DESCRIPTION%" />
+    <meta property="og:url" content="%URL%" />
+    <meta property="og:image" content="%IMAGE%" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Okey taşlarıyla yazılmış Yazgeç adı ve ıstakada dört oyuncunun toplamı" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="%SHORT_NAME%" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <script>
+      // Kendini toparlama: ana kod ya da stil dosyası yüklenemezse (ör. yeni yayın sırasında eski
+      // dosya adının artık bulunmaması) sayfa bir kez kendini yeniler; yine olmazsa mesaj gösterir.
+      // Ana paketten bağımsızdır. Oyun verisi localStorage'da durur, yenileme onu silmez.
+      ;(function () {
+        var KEY = 'yazgec.reloaded'
+        var failed = false
+
+        function store() {
+          try {
+            return window.sessionStorage
+          } catch (e) {
+            return null
+          }
+        }
+
+        function showMessage() {
+          if (!document.body) {
+            document.addEventListener('DOMContentLoaded', showMessage)
+            return
+          }
+          if (document.getElementById('load-error')) return
+          var dark = false
+          try {
+            var t = window.localStorage.getItem('yazgec.theme')
+            dark = t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches
+          } catch (e) {}
+          var box = document.createElement('div')
+          box.id = 'load-error'
+          box.setAttribute('role', 'alert')
+          box.style.cssText =
+            'position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;' +
+            'justify-content:center;gap:16px;padding:24px;text-align:center;' +
+            'font:17px/1.4 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;' +
+            (dark ? 'background:#14161a;color:#f2f3f5' : 'background:#f6f5ef;color:#14161a')
+          var title = document.createElement('p')
+          title.textContent = 'Sayfa yüklenemedi.'
+          title.style.cssText = 'margin:0;font-size:22px;font-weight:700'
+          var note = document.createElement('p')
+          note.textContent = 'Kayıtlı oyunun duruyor. Bağlantını kontrol edip yeniden dene.'
+          note.style.cssText = 'margin:0;max-width:320px'
+          var button = document.createElement('button')
+          button.type = 'button'
+          button.textContent = 'Yenile'
+          button.style.cssText =
+            'min-height:52px;padding:0 32px;border:1.5px solid #1b2406;border-radius:8px;' +
+            'background:#c8f169;color:#1b2406;font:inherit;font-weight:700;cursor:pointer'
+          button.onclick = function () {
+            // Önbellekteki sürüm bozulmuş olabilir: çevrimdışı önbelleği bırak, ağdan taze yükle.
+            var done = false
+            function reload() {
+              if (done) return
+              done = true
+              window.location.reload()
+            }
+            window.setTimeout(reload, 2000)
+            try {
+              Promise.all([
+                navigator.serviceWorker.getRegistrations().then(function (list) {
+                  return Promise.all(
+                    list.map(function (r) {
+                      return r.unregister()
+                    }),
+                  )
+                }),
+                caches.keys().then(function (keys) {
+                  return Promise.all(
+                    keys.map(function (k) {
+                      return caches.delete(k)
+                    }),
+                  )
+                }),
+              ]).then(reload, reload)
+            } catch (e) {
+              reload()
+            }
+          }
+          box.appendChild(title)
+          box.appendChild(note)
+          box.appendChild(button)
+          document.body.appendChild(box)
+        }
+
+        function onFail() {
+          if (failed) return
+          failed = true
+          var s = store()
+          var already = true
+          try {
+            already = !s || !!s.getItem(KEY)
+            if (!already) s.setItem(KEY, '1')
+          } catch (e) {
+            already = true
+          }
+          if (already) showMessage()
+          else window.location.reload()
+        }
+
+        // Kaynak yükleme hataları kabarmaz; yakalama aşamasında dinlenir.
+        window.addEventListener(
+          'error',
+          function (event) {
+            var el = event.target
+            if (!el || el === window || !el.tagName) return
+            var src = el.tagName === 'SCRIPT' ? el.src : el.href
+            // Yalnızca uygulamanın kendi kod ve stil dosyaları; başka adresten gelen bir betik
+            // (ör. ziyaret sayımı) yüklenemezse uygulama bundan etkilenmez.
+            if (!src || src.indexOf(window.location.origin + '/') !== 0) return
+            var isScript = el.tagName === 'SCRIPT'
+            var isStyle = el.tagName === 'LINK' && /stylesheet/i.test(el.rel || '')
+            if (isScript || isStyle) onFail()
+          },
+          true,
+        )
+
+        // Her şey yüklendiyse sayacı sıfırla: sonraki bir hatada yine bir kez yenileme hakkı olsun.
+        window.addEventListener('load', function () {
+          if (failed) return
+          try {
+            var s = store()
+            if (s) s.removeItem(KEY)
+          } catch (e) {}
+        })
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+    %ANALYTICS%
+  </body>
+</html>

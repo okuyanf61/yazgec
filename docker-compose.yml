@@ -1,0 +1,25 @@
+# Yazgeç'i kendi sunucunda çalıştırır:  docker compose up -d --build
+# Ayarlar isteğe bağlıdır; aynı klasördeki .env dosyasından ya da ortamdan okunur. Gizli bilgi yoktur.
+#   YAZGEC_PORT          sunucunun dışarıya açtığı port (varsayılan 10101)
+#   YAZGEC_BIND          portun bağlanacağı adres (varsayılan 127.0.0.1: yalnızca bu makine; ağa açmak için 0.0.0.0)
+#   SITE_URL             sitenin tam adresi, ör. https://yazgec.ornek.com
+#   TRUST_PROXY_HEADER   ters vekil arkasındaysan istemci adresini taşıyan başlık, ör. x-forwarded-for
+services:
+  web:
+    build:
+      context: .
+      args:
+        SITE_URL: ${SITE_URL:-}
+    container_name: yazgec
+    ports:
+      # Varsayılan: yalnızca bu makineden erişilir (önüne HTTPS sonlandıran bir ters vekil konur).
+      - "${YAZGEC_BIND:-127.0.0.1}:${YAZGEC_PORT:-10101}:8080"
+    environment:
+      SITE_URL: ${SITE_URL:-}
+      TRUST_PROXY_HEADER: ${TRUST_PROXY_HEADER:-}
+    volumes:
+      - yazgec-data:/data
+    restart: unless-stopped
+
+volumes:
+  yazgec-data:

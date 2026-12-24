@@ -1,0 +1,13 @@
+# İzin listesi: her şey dışarıda kalır, yalnızca imajın derlenmesi ve çalışması için gerekenler girer.
+*
+!package.json
+!package-lock.json
+!index.html
+!vite.config.js
+!src
+!public
+!worker
+!server
+!migrations
+!tools
+**/.DS_Store
